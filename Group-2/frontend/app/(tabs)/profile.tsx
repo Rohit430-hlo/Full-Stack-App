@@ -9,13 +9,24 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import * as SecureStore from 'expo-secure-store';
+import { getToken, removeToken } from '../../utils/storage';
 import { useRouter } from 'expo-router';
+import { useFavorites } from '../../context/favoritesContext';
+
+const mockProfile = {
+  firstName: 'Emily',
+  lastName: 'Johnson',
+  username: 'emilyRecipe',
+  bio: 'Food lover | Home Cook 🥘',
+  image: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=687&q=80',
+  createdRecipes: [],
+};
 
 const Profile = () => {
   const [profile, setProfile] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const router = useRouter();
+  const { favorites } = useFavorites();
 
   useEffect(() => {
     fetchProfile();
@@ -23,12 +34,11 @@ const Profile = () => {
 
   const fetchProfile = async () => {
     try {
-      const token = await SecureStore.getItemAsync('token');
+      const token = await getToken('token');
 
+      // If no token, or API fails, we fall back to mock data for demo purposes
       if (!token) {
-        console.log('❌ No token found');
-        router.replace('/signin');
-        return;
+        console.log('❌ No token found, checking API...');
       }
 
       const response = await fetch(
@@ -48,17 +58,19 @@ const Profile = () => {
       if (json.success) {
         setProfile(json.data);
       } else {
-        console.log('API ERROR:', json.message);
+        console.log('API ERROR:', json.message, 'Using Mock Data');
+        setProfile(mockProfile);
       }
     } catch (error) {
-      console.log('Profile fetch error ❌', error);
+      console.log('Profile fetch error ❌', error, 'Using Mock Data');
+      setProfile(mockProfile);
     } finally {
       setLoading(false);
     }
   };
 
   const logout = async () => {
-    await SecureStore.deleteItemAsync('token');
+    await removeToken('token');
     router.replace('/signin');
   };
 
@@ -106,7 +118,7 @@ const Profile = () => {
       <View style={styles.stats}>
         <View style={styles.statBox}>
           <Text style={styles.statNumber}>
-            {profile.favoriteRecipes?.length || 0}
+            {favorites.length}
           </Text>
           <Text style={styles.statLabel}>Favorites</Text>
         </View>

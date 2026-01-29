@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+import { saveToken } from '../../utils/storage';
 
 const SignIn = () => {
   const router = useRouter();
@@ -20,16 +21,15 @@ const SignIn = () => {
   const VALID_EMAIL = 'emily.johnson@example.com';
   const VALID_PASSWORD = 'password123';
 
-  const handleSignIn = () => {
+  const handleSignIn = async () => {
     if (!email || !password) {
       Alert.alert('Error', 'Please fill all fields');
       return;
-    }else{
-      router.replace('/home');
     }
 
     if (email === VALID_EMAIL && password === VALID_PASSWORD) {
-      router.replace('/home');  
+      await saveToken('token', 'dummy-token');
+      router.replace('/home');
     } else {
       Alert.alert('Invalid Credentials', 'Email or Password is incorrect');
     }

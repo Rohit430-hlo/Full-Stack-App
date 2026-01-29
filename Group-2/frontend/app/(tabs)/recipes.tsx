@@ -11,11 +11,12 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Entypo from '@expo/vector-icons/Entypo';
+import { useFavorites } from '../../context/favoritesContext';
 
 const Recipes = () => {
   const [recipes, setRecipes] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [favorites, setFavorites] = useState<string[]>([]);
+  const { favorites, addToFavorites, removeFromFavorites } = useFavorites();
 
   useEffect(() => {
     fetchRecipes();
@@ -33,17 +34,18 @@ const Recipes = () => {
     }
   };
 
-  // ❤️ ADD / REMOVE FAVORITE (UI ONLY)
-  const toggleFavorite = (id: string) => {
-    setFavorites((prev) =>
-      prev.includes(id)
-        ? prev.filter((item) => item !== id)
-        : [...prev, id]
-    );
+  // ❤️ ADD / REMOVE FAVORITE (Via Context)
+  const toggleFavorite = (recipe: any) => {
+    const isFavorite = favorites.some((item) => item._id === recipe._id);
+    if (isFavorite) {
+      removeFromFavorites(recipe._id);
+    } else {
+      addToFavorites(recipe);
+    }
   };
 
   const renderItem = ({ item }: any) => {
-    const isFavorite = favorites.includes(item._id);
+    const isFavorite = favorites.some((fav) => fav._id === item._id);
 
     return (
       <View style={styles.card}>
@@ -52,7 +54,7 @@ const Recipes = () => {
         {/* ❤️ HEART */}
         <TouchableOpacity
           style={styles.heart}
-          onPress={() => toggleFavorite(item._id)}
+          onPress={() => toggleFavorite(item)}
         >
           <Entypo
             name={isFavorite ? 'heart' : 'heart-outlined'}
@@ -152,13 +154,13 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   heart: {
-  position: 'absolute',
-  top: 12,
-  right: 12,
-  backgroundColor: '#fff',
-  padding: 6,
-  borderRadius: 20,
-  elevation: 4,
-}
+    position: 'absolute',
+    top: 12,
+    right: 12,
+    backgroundColor: '#fff',
+    padding: 6,
+    borderRadius: 20,
+    elevation: 4,
+  }
 });
 

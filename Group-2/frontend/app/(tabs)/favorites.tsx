@@ -9,42 +9,10 @@ import {
   StatusBar,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useFavorites } from '../../context/favoritesContext';
 
 const Favorites = () => {
-  const [recipes, setRecipes] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  const TOKEN = 'PASTE_YOUR_JWT_TOKEN_HERE';
-
-  useEffect(() => {
-    fetchFavorites();
-  }, []);
-
-  const fetchFavorites = async () => {
-    try {
-      const response = await fetch(
-        'http://localhost:5001/api/users/favorites',
-        {
-          method: 'GET',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${TOKEN}`,
-          },
-        }
-      );
-
-      const json = await response.json();
-      console.log('Favorites API 👉', json);
-
-      if (json.success && json.data?.recipes) {
-        setRecipes(json.data.recipes);
-      }
-    } catch (error) {
-      console.log('Error fetching favorites ❌', error);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const { favorites } = useFavorites();
 
   const renderItem = ({ item }: any) => (
     <View style={styles.card}>
@@ -61,15 +29,9 @@ const Favorites = () => {
     </View>
   );
 
-  if (loading) {
-    return (
-      <SafeAreaView style={styles.container}>
-        <ActivityIndicator size="large" color="#f49b33" />
-      </SafeAreaView>
-    );
-  }
 
-  if (!recipes.length) {
+
+  if (!favorites.length) {
     return (
       <SafeAreaView style={styles.container}>
         <Text style={styles.empty}>No favorites yet ❤️</Text>
@@ -83,7 +45,7 @@ const Favorites = () => {
       <Text style={styles.heading}>My Favorites ❤️</Text>
 
       <FlatList
-        data={recipes}
+        data={favorites}
         keyExtractor={(item) => item._id}
         renderItem={renderItem}
         showsVerticalScrollIndicator={false}
